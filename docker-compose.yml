@@ -23,7 +23,6 @@ services:
 
   app:
     build: .
-
     container_name: springboot-demo
 
     depends_on:
@@ -33,16 +32,28 @@ services:
     ports:
       - "8080:8080"
 
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testdb
+      SPRING_DATASOURCE_USERNAME: test
+      SPRING_DATASOURCE_PASSWORD: test
+
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin
+
+    depends_on:
+      postgres:
+        condition: service_healthy
 
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@test.it
       PGADMIN_DEFAULT_PASSWORD: admin
 
-    depends_on:
-      - postgres
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
+      PGADMIN_CONFIG_WTF_CSRF_CHECK_DEFAULT: "False"
+
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: 1
+      PGADMIN_CONFIG_PROXY_X_PROTO_COUNT: 1
 
     ports:
       - "5050:80"
